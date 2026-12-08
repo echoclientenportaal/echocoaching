@@ -88,7 +88,7 @@ function updateSyncUi() {
   } else {
     el.syncBanner.classList.add("is-done");
     el.syncTitle.textContent = "Synchronisatie voltooid";
-    el.syncWarning.textContent = "Je antwoorden zijn opgeslagen in de spreadsheet. Je kunt deze pagina veilig sluiten.";
+    el.syncWarning.textContent = "Je antwoorden zijn opgeslagen. Je kunt deze pagina veilig sluiten.";
   }
 }
 
@@ -499,7 +499,7 @@ async function processQueue() {
   const queue = getQueue();
   if (!queue.length) {
     if (state.submittedId) {
-      setDeliveryState("sent", "Inzending ontvangen door de spreadsheet.");
+      setDeliveryState("sent", "Inzending ontvangen.");
     }
     updateSyncUi();
     return;
@@ -528,7 +528,7 @@ async function processQueue() {
         "sent",
         result.duplicate
           ? "Deze inzending was al ontvangen. Alles is in orde."
-          : "Inzending ontvangen door de spreadsheet."
+          : "Inzending ontvangen."
       );
     }
     if (currentQueue.length) {
@@ -599,7 +599,7 @@ async function initialize() {
         "De vragenlijst kon niet worden geladen. Controleer de API-URL en je internetverbinding.";
     } else {
       el.introCopy.textContent =
-        "De verbinding met de spreadsheet is niet beschikbaar. De laatst geladen vragenlijst wordt gebruikt.";
+        "De verbinding is niet beschikbaar. De laatst geladen vragenlijst wordt gebruikt.";
     }
   }
   resumeQuestionnaire();
@@ -616,7 +616,7 @@ function openRestartConfirmation() {
     return;
   }
   const confirmed = window.confirm(
-    "Opnieuw beginnen? Je antwoorden, de lokaal bewaarde vragenlijst en alle nog niet verzonden inzendingen op dit toestel worden verwijderd. Inzendingen die al in de spreadsheet staan, blijven behouden."
+    "Opnieuw beginnen? Je antwoorden, de lokaal bewaarde vragenlijst en alle nog niet verzonden inzendingen op dit toestel worden verwijderd."
   );
   if (confirmed) {
     restartQuestionnaire();
