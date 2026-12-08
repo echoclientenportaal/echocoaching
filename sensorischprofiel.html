@@ -27,19 +27,10 @@ document.write('<link rel="stylesheet" href="style.css?v=' + Date.now() + '">');
     </div>
     <div class="respondent-field">
       <label class="respondent-label" for="respondent-name">Wat is je naam?</label>
-      <input
-        class="respondent-input"
-        id="respondent-name"
-        name="respondentName"
-        type="text"
-        autocomplete="name"
-        maxlength="100"
-        placeholder="Vul je naam in"
-        required
-      >
+      <input class="respondent-input" id="respondent-name" name="respondentName" type="text" autocomplete="name" maxlength="100" placeholder="Vul je naam in" required>
     </div>
     <button class="button button-primary" id="start-button" type="button">Start de vragenlijst <span aria-hidden="true">↗</span></button>
-    <br/><br/>
+    <br><br>
     <button class="button button-quiet" id="restart-button" type="button">Opnieuw beginnen</button>
   </section>
   <dialog id="restart-dialog" aria-labelledby="restart-dialog-title">
@@ -65,6 +56,7 @@ document.write('<link rel="stylesheet" href="style.css?v=' + Date.now() + '">');
       <fieldset class="answer-list" id="answer-list">
         <legend class="sr-only">Kies één antwoord</legend>
       </fieldset>
+      <div class="answer-legend">NZ = Niet zeker · WW = Waarschijnlijk waar · W = Waar · N = Niet waar</div>
       <p class="validation-message" id="validation-message" role="alert"></p>
       <div class="question-actions">
         <button class="button button-quiet" id="previous-button" type="button">← Vorige</button>
@@ -81,13 +73,14 @@ document.write('<link rel="stylesheet" href="style.css?v=' + Date.now() + '">');
     <p class="eyebrow">BEDANKT OM TE DELEN</p>
     <h2>Je bent erdoor.</h2>
     <p id="completion-copy">Je antwoorden staan klaar om veilig doorgestuurd te worden.</p>
-    <div class="delivery-status" id="delivery-status">
+    <div class="delivery-status" id="delivery-status" data-state="queued">
       <span class="status-dot"></span>
+      <span class="submission-spinner" id="submission-spinner" aria-hidden="true"></span>
       <span id="delivery-text">Inzending wordt klaargezet…</span>
     </div>
     <button class="button button-quiet" id="edit-button" type="button">Antwoorden bekijken</button>
   </section>
 </main>
-<script src="script.js?v=4" defer></script>
+<script src="script.js?v=5" defer></script>
 </body>
 </html>
