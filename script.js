@@ -277,7 +277,7 @@ function renderQuestion() {
   el.next.innerHTML = state.currentIndex === state.questions.length - 1
     ? 'Afronden <span aria-hidden="true">✓</span>'
     : 'Volgende <span aria-hidden="true">→</span>';
-  el.validation.textContent = "";
+  el.validation.textContent = "\u00A0";
   saveDraft();
 }
 
