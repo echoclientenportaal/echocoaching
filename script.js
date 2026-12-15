@@ -1,6 +1,5 @@
 console.log("START");
 const API_URL = "https://script.google.com/macros/s/AKfycbyDEm8C2N9ci_mP2qbue5ve_QzUHzdqnYOHSH6gWMrJE9Fr5eivbPNn_-PrIpur7ClYXw/exec";
-
 const CACHE_KEY = "echoQuestionnaireDraftV2";
 const QUESTIONS_KEY = "echoQuestionnaireQuestionsV2";
 const QUEUE_KEY = "echoQuestionnaireQueueV2";
@@ -742,4 +741,370 @@ async function startQuestionnaire() {
   }
 
   const form = getZelfprofielForm();
-  const nameField = get
+  const nameField = getNameField(form);
+  state.respondentName = nameField ? nameField.value.trim() : state.respondentName.trim();
+  state.zelfprofielAnswers = collectZelfprofielFormValues();
+  const submissionId = getOrCreateSubmissionId();
+  saveDraft();
+
+  const payload = {
+    action: "submit_zelfprofiel",
+    submissionId: submissionId,
+    submittedAt: new Date().toISOString(),
+    respondentName: state.respondentName,
+    fields: collectZelfprofielOrderedFields()
+  };
+
+  state.startingZelfprofiel = true;
+  el.start.disabled = true;
+  setIntroSyncBanner(
+    true,
+    false,
+    "Zelfprofiel doorsturen naar de server…",
+    "Even geduld, hierna start de vragenlijst automatisch."
+  );
+
+  try {
+    await postZelfprofielToSheet(payload);
+    setIntroSyncBanner(
+      true,
+      true,
+      "Zelfprofiel opgeslagen",
+      "De vragenlijst wordt nu geopend…"
+    );
+  } catch (error) {
+    // Queue as fallback so nothing is ever lost if temporarily offline
+    const queue = getQueue();
+    if (!queue.some(function(entry) {
+      return entry.payload &&
+        entry.payload.action === "submit_zelfprofiel" &&
+        entry.payload.submissionId === submissionId;
+    })) {
+      queue.push({
+        payload: payload,
+        attempts: 1,
+        nextAttemptAt: Date.now() + RETRY_BASE_MS,
+        createdAt: Date.now()
+      });
+      saveQueue(queue);
+    }
+    setIntroSyncBanner(
+      true,
+      false,
+      "Lokaal bewaard — synchronisatie volgt op de achtergrond",
+      "De verbinding lukte niet meteen; je gegevens worden automatisch opnieuw verstuurd."
+    );
+    clearTimeout(state.retryTimer);
+    state.retryTimer = setTimeout(processQueue, RETRY_BASE_MS);
+  } finally {
+    state.startingZelfprofiel = false;
+    el.start.disabled = false;
+  }
+
+  setTimeout(function() {
+    setIntroSyncBanner(false);
+    showQuestionnaire();
+  }, 450);
+}
+
+function getQueue() {
+  const queue = readJson(QUEUE_KEY, []);
+  return Array.isArray(queue) ? queue : [];
+}
+
+function saveQueue(queue) {
+  writeJson(QUEUE_KEY, queue);
+  updateSyncUi();
+}
+
+function createSubmission() {
+  const answers = {};
+  state.questions.forEach(function(question) {
+    answers[String(question.id)] = state.answers[String(question.id)];
+  });
+  return {
+    action: "submit",
+    submissionId: getOrCreateSubmissionId(),
+    submittedAt: new Date().toISOString(),
+    questions: state.questions.map(function(question) {
+      return {
+        id: question.id,
+        text: question.text
+      };
+    }),
+    answers: answers
+  };
+}
+
+function finishQuestionnaire() {
+  const unansweredIndex = state.questions.findIndex(function(question) {
+    return !state.options.some(function(option) {
+      return option.value === state.answers[String(question.id)];
+    });
+  });
+  if (unansweredIndex >= 0) {
+    state.currentIndex = unansweredIndex;
+    renderQuestion();
+    el.validation.textContent = "Beantwoord eerst deze vraag om verder te gaan.";
+    return;
+  }
+  const submission = createSubmission();
+  const queue = getQueue();
+  queue.push({
+    payload: submission,
+    attempts: 0,
+    nextAttemptAt: 0,
+    createdAt: Date.now()
+  });
+  saveQueue(queue);
+  state.submittedId = submission.submissionId;
+  el.questionnaire.classList.add("hidden");
+  el.completion.classList.remove("hidden");
+  el.completion.querySelector("#completion-copy").textContent =
+    "Je antwoorden worden nu gesynchroniseerd met de server. Sluit dit venster pas wanneer de synchronisatie is voltooid.";
+  setDeliveryState("queued", "Inzending lokaal bewaard. Synchronisatie wordt gestart…");
+  updateSyncUi();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  processQueue();
+}
+
+async function sendSubmission(item) {
+  if (item.payload && item.payload.action === "submit_zelfprofiel") {
+    return postZelfprofielToSheet(item.payload);
+  }
+  if (!API_URL || API_URL.includes("PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE")) {
+    throw new Error("API_URL_NOT_CONFIGURED");
+  }
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(item.payload),
+      redirect: "follow"
+    });
+    const result = await response.json();
+    if (result && result.success === true) {
+      return result;
+    }
+    throw new Error(result && result.error ? result.error : "SERVER_REJECTED");
+  } catch (error) {
+    const status = await jsonpRequest({
+      action: "status",
+      submissionId: item.payload.submissionId
+    });
+    if (status && status.success === true && status.received === true) {
+      return {
+        success: true,
+        duplicate: true,
+        submissionId: item.payload.submissionId
+      };
+    }
+    throw error;
+  }
+}
+
+function retryDelay(attempts) {
+  return RETRY_BASE_MS;
+}
+
+async function processQueue() {
+  updateSyncUi();
+  if (state.sending || !navigator.onLine) {
+    return;
+  }
+  const queue = getQueue();
+  if (!queue.length) {
+    if (state.submittedId) {
+      setDeliveryState("sent", "Inzending ontvangen.");
+    }
+    updateSyncUi();
+    return;
+  }
+  const item = queue[0];
+  const delay = Math.max(0, Number(item.nextAttemptAt || 0) - Date.now());
+  if (delay > 0) {
+    clearTimeout(state.retryTimer);
+    state.retryTimer = setTimeout(processQueue, delay);
+    return;
+  }
+  state.sending = true;
+  updateSyncUi();
+  if (state.submittedId === item.payload.submissionId && item.payload.action === "submit") {
+    setDeliveryState("sending", "Bezig met verzenden naar de server… Sluit de pagina nog niet.");
+  }
+  try {
+    const result = await sendSubmission(item);
+    const currentQueue = getQueue().filter(function(entry) {
+      return !(
+        entry.payload.submissionId === item.payload.submissionId &&
+        entry.payload.action === item.payload.action
+      );
+    });
+    state.sending = false;
+    saveQueue(currentQueue);
+    if (state.submittedId === item.payload.submissionId && item.payload.action === "submit") {
+      setDeliveryState(
+        "sent",
+        result.duplicate
+          ? "Deze inzending was al ontvangen. Alles is in orde."
+          : "Inzending ontvangen."
+      );
+    }
+    if (currentQueue.length) {
+      processQueue();
+    }
+  } catch (error) {
+    const currentQueue = getQueue();
+    const index = currentQueue.findIndex(function(entry) {
+      return (
+        entry.payload.submissionId === item.payload.submissionId &&
+        entry.payload.action === item.payload.action
+      );
+    });
+    let delayMs = RETRY_BASE_MS;
+    if (index >= 0) {
+      currentQueue[index].attempts = (currentQueue[index].attempts || 0) + 1;
+      delayMs = retryDelay(currentQueue[index].attempts);
+      currentQueue[index].nextAttemptAt = Date.now() + delayMs;
+    }
+    state.sending = false;
+    saveQueue(currentQueue);
+    const message = error.message === "API_URL_NOT_CONFIGURED"
+      ? "De API-URL moet nog worden ingevuld. Je inzending blijft lokaal bewaard."
+      : "Nog niet bevestigd. Je inzending blijft bewaard en wordt opnieuw geprobeerd.";
+    if (state.submittedId === item.payload.submissionId && item.payload.action === "submit") {
+      setDeliveryState("error", message);
+    }
+    clearTimeout(state.retryTimer);
+    state.retryTimer = setTimeout(processQueue, delayMs);
+  }
+}
+
+function setDeliveryState(status, message) {
+  el.deliveryStatus.dataset.state = status;
+  el.deliveryText.textContent = message;
+}
+
+function resumeQuestionnaire() {
+  if (!state.questions.length) return;
+  const firstUnansweredIndex = state.questions.findIndex(function(question) {
+    const answer = state.answers[String(question.id)];
+    return answer === undefined || answer === null || answer === "";
+  });
+  state.currentIndex = firstUnansweredIndex === -1
+    ? state.questions.length - 1
+    : firstUnansweredIndex;
+  saveDraft();
+  renderQuestion();
+}
+
+async function initialize() {
+  loadDraft();
+  const formPromise = loadZelfprofielForm();
+  const hasCachedQuestions = loadCachedQuestions();
+  if (hasCachedQuestions) {
+    updateQuestionCount();
+    if (Object.keys(state.answers).length) {
+      el.start.innerHTML = 'Verdergaan met de vragenlijst <span aria-hidden="true">↗</span>';
+    }
+  }
+  try {
+    await fetchQuestions();
+    await formPromise;
+    if (state.formLoaded) {
+      el.start.disabled = false;
+    }
+    updateQuestionCount();
+    if (Object.keys(state.answers).length) {
+      el.start.innerHTML = 'Verdergaan met de vragenlijst <span aria-hidden="true">↗</span>';
+    }
+  } catch (error) {
+    await formPromise;
+    if (!hasCachedQuestions) {
+      el.start.disabled = true;
+      el.introCopy.textContent =
+        "De vragenlijst kon niet worden geladen. Controleer de API-URL en je internetverbinding.";
+    } else {
+      el.introCopy.textContent =
+        "De verbinding is niet beschikbaar. De laatst geladen vragenlijst wordt gebruikt.";
+    }
+  }
+  resumeQuestionnaire();
+  state.loading = false;
+  updateSyncUi();
+  processQueue();
+}
+
+function openRestartConfirmation() {
+  if (el.restartDialog && typeof el.restartDialog.showModal === "function") {
+    if (!el.restartDialog.open) {
+      el.restartDialog.showModal();
+    }
+    return;
+  }
+  const confirmed = window.confirm(
+    "Opnieuw beginnen? Je zelfprofiel, je antwoorden, de lokaal bewaarde vragenlijst en alle nog niet verzonden inzendingen op dit toestel worden verwijderd."
+  );
+  if (confirmed) {
+    restartQuestionnaire();
+  }
+}
+
+function cancelRestart() {
+  if (el.restartDialog && el.restartDialog.open) {
+    el.restartDialog.close();
+  }
+}
+
+function restartQuestionnaire() {
+  localStorage.removeItem("echoQuestionnaireDraftV2");
+  localStorage.removeItem("echoQuestionnaireQuestionsV2");
+  localStorage.removeItem("echoQuestionnaireQueueV2");
+  clearTimeout(state.retryTimer);
+  location.reload();
+}
+
+el.start.addEventListener("click", startQuestionnaire);
+if (el.restart) {
+  el.restart.addEventListener("click", openRestartConfirmation);
+}
+if (el.cancelRestart) {
+  el.cancelRestart.addEventListener("click", cancelRestart);
+}
+if (el.confirmRestart) {
+  el.confirmRestart.addEventListener("click", restartQuestionnaire);
+}
+if (el.restartDialog) {
+  el.restartDialog.addEventListener("click", function(event) {
+    if (event.target === el.restartDialog) {
+      cancelRestart();
+    }
+  });
+}
+
+el.previous.addEventListener("click", goToPreviousQuestion);
+el.next.addEventListener("click", goToNextQuestion);
+document.addEventListener("keydown", handleQuestionnaireKeydown);
+
+window.addEventListener("beforeunload", function(event) {
+  if (hasPendingSync()) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
+
+el.edit.addEventListener("click", function() {
+  state.currentIndex = 0;
+  showQuestionnaire();
+});
+
+window.addEventListener("online", processQueue);
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden) {
+    processQueue();
+  }
+});
+
+initialize();
