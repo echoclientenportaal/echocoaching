@@ -9,10 +9,14 @@ const state = {
   questions: [],
   options: [],
   answers: {},
+  zelfprofielAnswers: {},
   respondentName: "",
+  submissionId: null,
   currentIndex: 0,
   submittedId: null,
   sending: false,
+  startingZelfprofiel: false,
+  formLoaded: false,
   retryTimer: null,
   loading: true
 };
@@ -21,12 +25,16 @@ const el = {
   intro: document.getElementById("intro"),
   questionnaire: document.getElementById("questionnaire"),
   completion: document.getElementById("completion"),
+  zelfprofielContainer: document.getElementById("zelfprofiel-container"),
+  introValidation: document.getElementById("intro-validation-message"),
+  introSyncBanner: document.getElementById("intro-sync-banner"),
+  introSyncTitle: document.getElementById("intro-sync-title"),
+  introSyncWarning: document.getElementById("intro-sync-warning"),
   start: document.getElementById("start-button"),
   restart: document.getElementById("restart-button"),
   restartDialog: document.getElementById("restart-dialog"),
   cancelRestart: document.getElementById("cancel-restart-button"),
   confirmRestart: document.getElementById("confirm-restart-button"),
-  respondentName: document.getElementById("respondent-name"),
   count: document.getElementById("question-count"),
   progressLabel: document.getElementById("progress-label"),
   progressPercent: document.getElementById("progress-percent"),
@@ -69,6 +77,19 @@ function createId() {
   });
 }
 
+function getOrCreateSubmissionId() {
+  const cleanName = String(state.respondentName || "").trim().slice(0, 100);
+  if (state.submissionId && state.submissionId.startsWith(cleanName + "_")) {
+    return state.submissionId;
+  }
+  const existingUuid = state.submissionId && state.submissionId.includes("_")
+    ? state.submissionId.slice(state.submissionId.lastIndexOf("_") + 1)
+    : createId();
+  state.submissionId = cleanName + "_" + existingUuid;
+  saveDraft();
+  return state.submissionId;
+}
+
 function hasPendingSync() {
   return state.sending || getQueue().length > 0;
 }
@@ -95,12 +116,18 @@ function updateSyncUi() {
 function saveDraft() {
   writeJson(CACHE_KEY, {
     respondentName: state.respondentName,
+    submissionId: state.submissionId,
+    zelfprofielAnswers: state.zelfprofielAnswers,
     answers: state.answers,
     currentIndex: state.currentIndex,
     updatedAt: new Date().toISOString()
   });
-  el.saveStatus.textContent = "Op dit toestel bewaard";
-  el.saveIndicator.classList.add("saved");
+  if (el.saveStatus) {
+    el.saveStatus.textContent = "Op dit toestel bewaard";
+  }
+  if (el.saveIndicator) {
+    el.saveIndicator.classList.add("saved");
+  }
 }
 
 function loadDraft() {
@@ -109,12 +136,331 @@ function loadDraft() {
     return;
   }
   state.respondentName = String(draft.respondentName || "");
-  el.respondentName.value = state.respondentName;
+  state.submissionId = draft.submissionId ? String(draft.submissionId) : null;
+  if (draft.zelfprofielAnswers && typeof draft.zelfprofielAnswers === "object") {
+    state.zelfprofielAnswers = draft.zelfprofielAnswers;
+  }
   if (draft.answers && typeof draft.answers === "object") {
     state.answers = draft.answers;
   }
   state.currentIndex = Math.max(0, Number(draft.currentIndex) || 0);
 }
+
+/* =========================================================
+   ZELFPROFIEL EMBEDDED FORM LOADING, PREFILL & VALIDATION
+   ========================================================= */
+
+function getZelfprofielForm() {
+  return el.zelfprofielContainer ? el.zelfprofielContainer.querySelector("form") : null;
+}
+
+function getNameField(form) {
+  if (!form) return null;
+  return (
+    form.querySelector("#respondent-name") ||
+    form.querySelector('[name="naam"]') ||
+    form.querySelector('[name="respondentName"]') ||
+    form.querySelector('input[type="text"]')
+  );
+}
+
+function collectZelfprofielFormValues() {
+  const form = getZelfprofielForm();
+  if (!form) {
+    return Object.assign({}, state.zelfprofielAnswers);
+  }
+  const values = {};
+  const fields = Array.from(form.querySelectorAll("input, textarea, select"));
+  fields.forEach(function(field) {
+    if (!field.name || field.disabled) return;
+    if (field.type === "radio") {
+      if (field.checked) {
+        values[field.name] = field.value;
+      } else if (!(field.name in values)) {
+        values[field.name] = "";
+      }
+    } else if (field.type === "checkbox") {
+      values[field.name] = field.checked ? (field.value || "Ja") : "";
+    } else {
+      values[field.name] = field.value;
+    }
+  });
+  return values;
+}
+
+function collectZelfprofielOrderedFields() {
+  const form = getZelfprofielForm();
+  if (!form) return [];
+  const seen = new Set();
+  const ordered = [];
+  const fields = Array.from(form.querySelectorAll("input, textarea, select"));
+
+  fields.forEach(function(field) {
+    if (!field.name || field.disabled || seen.has(field.name)) return;
+    seen.add(field.name);
+
+    let label = field.dataset.label || "";
+    if (!label && field.id) {
+      const labelEl = form.querySelector('label[for="' + CSS.escape(field.id) + '"]');
+      if (labelEl) {
+        label = labelEl.textContent.trim();
+      }
+    }
+    if (!label) {
+      const row = field.closest("tr");
+      if (row) {
+        const firstCell = row.querySelector("td, th");
+        if (firstCell) {
+          label = firstCell.textContent.trim();
+        }
+      }
+    }
+    if (!label) {
+      label = field.name;
+    }
+
+    let value = "";
+    if (field.type === "radio") {
+      const checked = form.querySelector('input[type="radio"][name="' + CSS.escape(field.name) + '"]:checked');
+      value = checked ? checked.value : "";
+    } else if (field.type === "checkbox") {
+      value = field.checked ? (field.value || "Ja") : "";
+    } else {
+      value = String(field.value || "").trim();
+    }
+
+    ordered.push({
+      name: field.name,
+      label: label,
+      value: value
+    });
+  });
+
+  return ordered;
+}
+
+function applyZelfprofielPrefill() {
+  const form = getZelfprofielForm();
+  if (!form) return;
+
+  const saved = state.zelfprofielAnswers || {};
+  const fields = Array.from(form.querySelectorAll("input, textarea, select"));
+
+  fields.forEach(function(field) {
+    if (!field.name || !(field.name in saved)) return;
+    const savedValue = saved[field.name];
+    if (field.type === "radio") {
+      field.checked = String(savedValue) === field.value;
+    } else if (field.type === "checkbox") {
+      field.checked = Boolean(savedValue);
+    } else {
+      field.value = savedValue ?? "";
+    }
+  });
+
+  const nameField = getNameField(form);
+  if (nameField) {
+    if (!nameField.value.trim() && state.respondentName) {
+      nameField.value = state.respondentName;
+    } else if (nameField.value.trim()) {
+      state.respondentName = nameField.value.trim();
+    }
+  }
+}
+
+function clearFieldInvalidState(field) {
+  field.classList.remove("field-invalid");
+  const row = field.closest("tr");
+  if (row) {
+    row.classList.remove("field-invalid");
+  }
+}
+
+function handleZelfprofielInput(event) {
+  const target = event.target;
+  if (!target || !target.name) return;
+
+  clearFieldInvalidState(target);
+  if (el.introValidation) {
+    el.introValidation.textContent = "";
+  }
+
+  const form = getZelfprofielForm();
+  const nameField = getNameField(form);
+  if (nameField && target === nameField) {
+    state.respondentName = nameField.value.trim();
+  }
+
+  state.zelfprofielAnswers = collectZelfprofielFormValues();
+  saveDraft();
+}
+
+function bindZelfprofielEvents() {
+  const form = getZelfprofielForm();
+  if (!form) return;
+  form.addEventListener("input", handleZelfprofielInput);
+  form.addEventListener("change", handleZelfprofielInput);
+  form.addEventListener("submit", function(event) {
+    event.preventDefault();
+    startQuestionnaire();
+  });
+}
+
+async function loadZelfprofielForm() {
+  if (!el.zelfprofielContainer) return;
+
+  const remoteUrl = el.zelfprofielContainer.dataset.formUrl ||
+    "https://echoclientenportaal.github.io/echocoaching/form.html";
+  const localUrl = "form.html?v=" + Date.now();
+  const candidates = [localUrl, remoteUrl];
+
+  let html = "";
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      const response = await fetch(candidates[i], { cache: "no-cache" });
+      if (response.ok) {
+        html = await response.text();
+        if (html && html.trim()) {
+          break;
+        }
+      }
+    } catch (error) {
+      // Try next URL candidate
+    }
+  }
+
+  if (!html || !html.trim()) {
+    el.zelfprofielContainer.innerHTML =
+      '<p class="validation-message">Het formulier kon niet worden geladen (' + remoteUrl + '). Controleer je internetverbinding en vernieuw de pagina.</p>';
+    el.start.disabled = true;
+    return;
+  }
+
+  el.zelfprofielContainer.innerHTML = html;
+  state.formLoaded = true;
+  applyZelfprofielPrefill();
+  bindZelfprofielEvents();
+  saveDraft();
+}
+
+function validateZelfprofielForm() {
+  const form = getZelfprofielForm();
+  if (!form) {
+    return { valid: false, message: "Het formulier is nog niet geladen." };
+  }
+
+  form.querySelectorAll(".field-invalid").forEach(function(node) {
+    node.classList.remove("field-invalid");
+  });
+
+  const nameField = getNameField(form);
+  if (!nameField || !nameField.value.trim()) {
+    if (nameField) {
+      nameField.classList.add("field-invalid");
+      nameField.focus();
+      nameField.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    return { valid: false, message: "Vul eerst je naam in om te starten." };
+  }
+
+  const requiredFields = Array.from(form.querySelectorAll("[required]"));
+  const checkedRadioGroups = new Set();
+
+  for (let i = 0; i < requiredFields.length; i++) {
+    const field = requiredFields[i];
+    if (field.disabled) continue;
+
+    if (field.type === "radio") {
+      if (checkedRadioGroups.has(field.name)) continue;
+      checkedRadioGroups.add(field.name);
+      const anyChecked = form.querySelector('input[type="radio"][name="' + CSS.escape(field.name) + '"]:checked');
+      if (!anyChecked) {
+        const row = field.closest("tr");
+        if (row) {
+          row.classList.add("field-invalid");
+        }
+        field.focus();
+        field.scrollIntoView({ behavior: "smooth", block: "center" });
+        return {
+          valid: false,
+          message: "Vul alle velden en keuzerondjes in voordat je doorgaat naar de vragenlijst."
+        };
+      }
+    } else if (field.type === "checkbox") {
+      if (!field.checked) {
+        field.classList.add("field-invalid");
+        field.focus();
+        field.scrollIntoView({ behavior: "smooth", block: "center" });
+        return {
+          valid: false,
+          message: "Vul alle verplichte velden in voordat je doorgaat naar de vragenlijst."
+        };
+      }
+    } else {
+      if (!String(field.value || "").trim()) {
+        field.classList.add("field-invalid");
+        field.focus();
+        field.scrollIntoView({ behavior: "smooth", block: "center" });
+        return {
+          valid: false,
+          message: "Vul alle vragen van het zelfprofiel in voordat je de vragenlijst start."
+        };
+      }
+    }
+  }
+
+  return { valid: true };
+}
+
+function setIntroSyncBanner(visible, isDone, title, warning) {
+  if (!el.introSyncBanner) return;
+  if (!visible) {
+    el.introSyncBanner.classList.add("hidden");
+    return;
+  }
+  el.introSyncBanner.classList.remove("hidden");
+  el.introSyncBanner.classList.toggle("is-done", Boolean(isDone));
+  if (el.introSyncTitle) el.introSyncTitle.textContent = title || "";
+  if (el.introSyncWarning) el.introSyncWarning.textContent = warning || "";
+}
+
+async function postZelfprofielToSheet(payload) {
+  if (!API_URL || API_URL.includes("PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE")) {
+    throw new Error("API_URL_NOT_CONFIGURED");
+  }
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    });
+    const result = await response.json();
+    if (result && result.success === true) {
+      return result;
+    }
+    throw new Error(result && result.error ? result.error : "SERVER_REJECTED");
+  } catch (error) {
+    const status = await jsonpRequest({
+      action: "status_zelfprofiel",
+      submissionId: payload.submissionId
+    });
+    if (status && status.success === true && status.received === true) {
+      return {
+        success: true,
+        duplicate: true,
+        submissionId: payload.submissionId
+      };
+    }
+    throw error;
+  }
+}
+
+/* =========================================================
+   SENSORY QUESTIONNAIRE DATA & NAVIGATION
+   ========================================================= */
 
 function saveCachedQuestions() {
   writeJson(QUESTIONS_KEY, {
@@ -377,311 +723,22 @@ function showQuestionnaire() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function startQuestionnaire() {
-  const name = el.respondentName.value.trim();
-  if (!name) {
-    el.respondentName.setCustomValidity("Vul je naam in om te starten.");
-    el.respondentName.reportValidity();
-    el.respondentName.focus();
-    el.introCopy.textContent = "Vul eerst je naam in om te starten.";
+async function startQuestionnaire() {
+  if (state.startingZelfprofiel) {
     return;
   }
-  el.respondentName.setCustomValidity("");
-  state.respondentName = name;
-  saveDraft();
-  showQuestionnaire();
-}
 
-function getQueue() {
-  const queue = readJson(QUEUE_KEY, []);
-  return Array.isArray(queue) ? queue : [];
-}
-
-function saveQueue(queue) {
-  writeJson(QUEUE_KEY, queue);
-  updateSyncUi();
-}
-
-function createSubmission() {
-  const answers = {};
-  state.questions.forEach(function(question) {
-    answers[String(question.id)] = state.answers[String(question.id)];
-  });
-  return {
-    action: "submit",
-    submissionId: state.respondentName.trim() + "_" + createId(),
-    submittedAt: new Date().toISOString(),
-    questions: state.questions.map(function(question) {
-      return {
-        id: question.id,
-        text: question.text
-      };
-    }),
-    answers: answers
-  };
-}
-
-function finishQuestionnaire() {
-  const unansweredIndex = state.questions.findIndex(function(question) {
-    return !state.options.some(function(option) {
-      return option.value === state.answers[String(question.id)];
-    });
-  });
-  if (unansweredIndex >= 0) {
-    state.currentIndex = unansweredIndex;
-    renderQuestion();
-    el.validation.textContent = "Beantwoord eerst deze vraag om verder te gaan.";
-    return;
-  }
-  const submission = createSubmission();
-  const queue = getQueue();
-  queue.push({
-    payload: submission,
-    attempts: 0,
-    nextAttemptAt: 0,
-    createdAt: Date.now()
-  });
-  saveQueue(queue);
-  state.submittedId = submission.submissionId;
-  el.questionnaire.classList.add("hidden");
-  el.completion.classList.remove("hidden");
-  el.completion.querySelector("#completion-copy").textContent =
-    "Je antwoorden worden nu gesynchroniseerd met de server. Sluit dit venster pas wanneer de synchronisatie is voltooid.";
-  setDeliveryState("queued", "Inzending lokaal bewaard. Synchronisatie wordt gestart…");
-  updateSyncUi();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  processQueue();
-}
-
-async function sendSubmission(item) {
-  if (!API_URL || API_URL.includes("PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE")) {
-    throw new Error("API_URL_NOT_CONFIGURED");
-  }
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify(item.payload),
-      redirect: "follow"
-    });
-    const result = await response.json();
-    if (result && result.success === true) {
-      return result;
-    }
-    throw new Error(result && result.error ? result.error : "SERVER_REJECTED");
-  } catch (error) {
-    const status = await jsonpRequest({
-      action: "status",
-      submissionId: item.payload.submissionId
-    });
-    if (status && status.success === true && status.received === true) {
-      return {
-        success: true,
-        duplicate: true,
-        submissionId: item.payload.submissionId
-      };
-    }
-    throw error;
-  }
-}
-
-function retryDelay(attempts) {
-  return RETRY_BASE_MS;
-}
-
-async function processQueue() {
-  updateSyncUi();
-  if (state.sending || !navigator.onLine) {
-    return;
-  }
-  const queue = getQueue();
-  if (!queue.length) {
-    if (state.submittedId) {
-      setDeliveryState("sent", "Inzending ontvangen.");
-    }
-    updateSyncUi();
-    return;
-  }
-  const item = queue[0];
-  const delay = Math.max(0, Number(item.nextAttemptAt || 0) - Date.now());
-  if (delay > 0) {
-    clearTimeout(state.retryTimer);
-    state.retryTimer = setTimeout(processQueue, delay);
-    return;
-  }
-  state.sending = true;
-  updateSyncUi();
-  if (state.submittedId === item.payload.submissionId) {
-    setDeliveryState("sending", "Bezig met verzenden naar de server… Sluit de pagina nog niet.");
-  }
-  try {
-    const result = await sendSubmission(item);
-    const currentQueue = getQueue().filter(function(entry) {
-      return entry.payload.submissionId !== item.payload.submissionId;
-    });
-    state.sending = false;
-    saveQueue(currentQueue);
-    if (state.submittedId === item.payload.submissionId) {
-      setDeliveryState(
-        "sent",
-        result.duplicate
-          ? "Deze inzending was al ontvangen. Alles is in orde."
-          : "Inzending ontvangen."
-      );
-    }
-    if (currentQueue.length) {
-      processQueue();
-    }
-  } catch (error) {
-    const currentQueue = getQueue();
-    const index = currentQueue.findIndex(function(entry) {
-      return entry.payload.submissionId === item.payload.submissionId;
-    });
-    let delayMs = RETRY_BASE_MS;
-    if (index >= 0) {
-      currentQueue[index].attempts = (currentQueue[index].attempts || 0) + 1;
-      delayMs = retryDelay(currentQueue[index].attempts);
-      currentQueue[index].nextAttemptAt = Date.now() + delayMs;
-    }
-    state.sending = false;
-    saveQueue(currentQueue);
-    const message = error.message === "API_URL_NOT_CONFIGURED"
-      ? "De API-URL moet nog worden ingevuld. Je inzending blijft lokaal bewaard."
-      : "Nog niet bevestigd. Je inzending blijft bewaard en wordt opnieuw geprobeerd.";
-    if (state.submittedId === item.payload.submissionId) {
-      setDeliveryState("error", message);
-    }
-    clearTimeout(state.retryTimer);
-    state.retryTimer = setTimeout(processQueue, delayMs);
-  }
-}
-
-function setDeliveryState(status, message) {
-  el.deliveryStatus.dataset.state = status;
-  el.deliveryText.textContent = message;
-}
-
-function resumeQuestionnaire() {
-  if (!state.questions.length) return;
-  const firstUnansweredIndex = state.questions.findIndex(function(question) {
-    const answer = state.answers[String(question.id)];
-    return answer === undefined || answer === null || answer === "";
-  });
-  state.currentIndex = firstUnansweredIndex === -1
-    ? state.questions.length - 1
-    : firstUnansweredIndex;
-  saveDraft();
-  renderQuestion();
-}
-
-async function initialize() {
-  loadDraft();
-  const hasCachedQuestions = loadCachedQuestions();
-  if (hasCachedQuestions) {
-    updateQuestionCount();
-    if (Object.keys(state.answers).length) {
-      el.start.textContent = "Verdergaan met de vragenlijst ↗";
-    }
-  }
-  try {
-    await fetchQuestions();
-    el.start.disabled = false;
-    updateQuestionCount();
-    if (Object.keys(state.answers).length) {
-      el.start.textContent = "Verdergaan met de vragenlijst ↗";
-    }
-  } catch (error) {
-    if (!hasCachedQuestions) {
-      el.start.disabled = true;
-      el.introCopy.textContent =
-        "De vragenlijst kon niet worden geladen. Controleer de API-URL en je internetverbinding.";
-    } else {
-      el.introCopy.textContent =
-        "De verbinding is niet beschikbaar. De laatst geladen vragenlijst wordt gebruikt.";
-    }
-  }
-  resumeQuestionnaire();
-  state.loading = false;
-  updateSyncUi();
-  processQueue();
-}
-
-function openRestartConfirmation() {
-  if (el.restartDialog && typeof el.restartDialog.showModal === "function") {
-    if (!el.restartDialog.open) {
-      el.restartDialog.showModal();
+  const validation = validateZelfprofielForm();
+  if (!validation.valid) {
+    if (el.introValidation) {
+      el.introValidation.textContent = validation.message;
     }
     return;
   }
-  const confirmed = window.confirm(
-    "Opnieuw beginnen? Je antwoorden, de lokaal bewaarde vragenlijst en alle nog niet verzonden inzendingen op dit toestel worden verwijderd."
-  );
-  if (confirmed) {
-    restartQuestionnaire();
+
+  if (el.introValidation) {
+    el.introValidation.textContent = "";
   }
-}
 
-function cancelRestart() {
-  if (el.restartDialog && el.restartDialog.open) {
-    el.restartDialog.close();
-  }
-}
-
-function restartQuestionnaire() {
-  localStorage.removeItem("echoQuestionnaireDraftV2");
-  localStorage.removeItem("echoQuestionnaireQuestionsV2");
-  localStorage.removeItem("echoQuestionnaireQueueV2");
-  clearTimeout(state.retryTimer);
-  location.reload();
-}
-
-el.start.addEventListener("click", startQuestionnaire);
-if (el.restart) {
-  el.restart.addEventListener("click", openRestartConfirmation);
-}
-if (el.cancelRestart) {
-  el.cancelRestart.addEventListener("click", cancelRestart);
-}
-if (el.confirmRestart) {
-  el.confirmRestart.addEventListener("click", restartQuestionnaire);
-}
-if (el.restartDialog) {
-  el.restartDialog.addEventListener("click", function(event) {
-    if (event.target === el.restartDialog) {
-      cancelRestart();
-    }
-  });
-}
-
-el.respondentName.addEventListener("input", function() {
-  el.respondentName.setCustomValidity("");
-  state.respondentName = el.respondentName.value;
-  saveDraft();
-});
-
-el.previous.addEventListener("click", goToPreviousQuestion);
-el.next.addEventListener("click", goToNextQuestion);
-document.addEventListener("keydown", handleQuestionnaireKeydown);
-
-window.addEventListener("beforeunload", function(event) {
-  if (hasPendingSync()) {
-    event.preventDefault();
-    event.returnValue = "";
-  }
-});
-
-el.edit.addEventListener("click", function() {
-  state.currentIndex = 0;
-  showQuestionnaire();
-});
-
-window.addEventListener("online", processQueue);
-document.addEventListener("visibilitychange", function() {
-  if (!document.hidden) {
-    processQueue();
-  }
-});
-
-initialize();
+  const form = getZelfprofielForm();
+  const nameField = get
