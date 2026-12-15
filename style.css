@@ -69,7 +69,7 @@ body {
 }
 .intro {
     padding: clamp(58px, 10vw, 116px) 0 100px;
-    max-width: 720px;
+    max-width: 820px;
 }
 .eyebrow {
     font-size: .72rem;
@@ -144,20 +144,152 @@ body {
     border-color: var(--green-dark);
     box-shadow: 0 0 0 3px rgba(54, 89, 67, .12);
 }
+
+/* Styling for the unstyled embedded form.html */
+.zelfprofiel-embed {
+    margin: 24px 0 22px;
+}
+.zelfprofiel-embed form {
+    display: grid;
+    gap: 20px;
+}
+.zelfprofiel-embed form > p:first-child {
+    font-family: Manrope, sans-serif;
+    font-size: 1.25rem;
+    margin: 0;
+}
+.zelfprofiel-embed form > p {
+    margin: 0;
+    color: #4f5c54;
+    font-size: .95rem;
+}
+.zelfprofiel-embed fieldset {
+    border: 1px solid #e6e9e2;
+    border-radius: 6px;
+    background: var(--white);
+    padding: clamp(18px, 3vw, 28px);
+    margin: 0;
+    box-shadow: var(--shadow);
+    display: grid;
+    gap: 18px;
+}
+.zelfprofiel-embed legend {
+    font-family: Manrope, sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: .04em;
+    color: var(--green-dark);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 14px;
+}
+.zelfprofiel-embed h3 {
+    font-family: Manrope, sans-serif;
+    font-size: 1.15rem;
+    margin: 10px 0 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+}
+.zelfprofiel-embed fieldset > div {
+    display: grid;
+    gap: 7px;
+}
+.zelfprofiel-embed label,
+.zelfprofiel-embed fieldset > div > p {
+    font-size: .92rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+}
+.zelfprofiel-embed input[type="text"],
+.zelfprofiel-embed input[type="number"],
+.zelfprofiel-embed select,
+.zelfprofiel-embed textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--white);
+    color: var(--ink);
+    font: 400 .95rem "DM Sans", sans-serif;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+.zelfprofiel-embed textarea {
+    resize: vertical;
+    min-height: 54px;
+}
+.zelfprofiel-embed input[type="text"]:focus,
+.zelfprofiel-embed input[type="number"]:focus,
+.zelfprofiel-embed select:focus,
+.zelfprofiel-embed textarea:focus {
+    border-color: var(--green-dark);
+    box-shadow: 0 0 0 3px rgba(54, 89, 67, .12);
+}
+.zelfprofiel-embed table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 4px;
+    font-size: .88rem;
+}
+.zelfprofiel-embed th,
+.zelfprofiel-embed td {
+    border: 1px solid var(--line);
+    padding: 9px 10px;
+    text-align: left;
+    vertical-align: middle;
+}
+.zelfprofiel-embed th {
+    background: var(--paper);
+    font-weight: 700;
+    color: var(--ink);
+}
+.zelfprofiel-embed td:has(input[type="radio"]),
+.zelfprofiel-embed th:not(:first-child):has(~ th) {
+    text-align: center;
+}
+.zelfprofiel-embed input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green-dark);
+    cursor: pointer;
+}
+.zelfprofiel-embed .field-invalid {
+    border-color: #b85b49 !important;
+    background: #fff8f6 !important;
+    box-shadow: 0 0 0 3px rgba(184, 91, 73, .14) !important;
+}
+.zelfprofiel-embed tr.field-invalid td {
+    background: #fff8f6;
+}
+.intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
 .button {
     border: 0;
     border-radius: 999px;
     padding: 15px 23px;
     font: 700 .92rem "DM Sans", sans-serif;
     cursor: pointer;
-    transition: transform .15s ease, background .15s ease;
+    transition: transform .15s ease, background .15s ease, opacity .15s ease;
     display: inline-flex;
     align-items: center;
     gap: 12px;
     justify-content: center;
 }
-.button:hover {
+.button:hover:not(:disabled) {
     transform: translateY(-1px);
+}
+.button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
 }
 .button:focus-visible,
 .answer-option:focus-within {
@@ -168,7 +300,7 @@ body {
     background: var(--ink);
     color: #fff;
 }
-.button-primary:hover {
+.button-primary:hover:not(:disabled) {
     background: #2b4637;
 }
 .button-quiet {
@@ -310,7 +442,8 @@ body {
 .validation-message {
     min-height: 1.2em;
     color: #9c3e2b;
-    font-size: .82rem;
+    font-size: .88rem;
+    font-weight: 600;
     margin: 8px 0 0;
 }
 .autosave-note {
@@ -477,6 +610,15 @@ body {
         min-height: 43px;
         padding: 10px 12px;
         font-size: .95rem;
+    }
+    .zelfprofiel-embed table {
+        display: block;
+        overflow-x: auto;
+    }
+    .zelfprofiel-embed th,
+    .zelfprofiel-embed td {
+        padding: 7px 8px;
+        font-size: .82rem;
     }
     .button {
         padding: 11px 16px;
