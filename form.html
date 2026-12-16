@@ -1,359 +1,381 @@
-<form id="zelfprofiel-form" novalidate>
-  <p><strong>ZELFPROFIEL — Echo Coaching</strong></p>
-  <p>Een gelaagde verkenning van wie je bent, hoe je werkt, en waar het wringt — vanuit een neuroaffirmatief kader.</p>
-  <p>Vul alle vragen in voordat je de vragenlijst start. Een woord, een opsomming of een half zinnetje is genoeg.</p>
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/danijelcecelja-create/echocoaching/main/echo.png?v=1">
+<meta name="theme-color" content="#17241f">
+<title>Zelfprofiel | ECHO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page-shell">
+  <section class="intro">
+    <div class="zelfprofiel-embed">
+      <form id="zelfprofiel-form" novalidate>
+        <p><strong>ZELFPROFIEL — Echo Coaching</strong></p>
+        <p>Een gelaagde verkenning van wie je bent, hoe je werkt, en waar het wringt — vanuit een neuroaffirmatief kader.</p>
+        <p>Vul alle vragen in voordat je de vragenlijst start. Een woord, een opsomming of een half zinnetje is genoeg.</p>
 
-  <fieldset>
-    <legend>DEEL A — Intake</legend>
+        <fieldset>
+          <legend>DEEL A — Intake</legend>
 
-    <h3>A1. Wie ben je</h3>
+          <h3>A1. Wie ben je</h3>
 
-    <div>
-      <label for="respondent-name">1a. Wat is je naam?</label>
-      <input id="respondent-name" name="naam" data-label="1a. Naam" type="text" autocomplete="name" maxlength="100" placeholder="Vul je naam in" required>
+          <div>
+            <label for="respondent-name">1a. Wat is je naam?</label>
+            <input id="respondent-name" name="naam" data-label="1a. Naam" type="text" autocomplete="name" maxlength="100" placeholder="Vul je naam in" required>
+          </div>
+
+          <div>
+            <label for="q1-leeftijd">1b. Wat is je leeftijd?</label>
+            <input id="q1-leeftijd" name="q1_leeftijd" data-label="1b. Leeftijd" type="text" placeholder="Bijv. 34 jaar" required>
+          </div>
+
+          <div>
+            <label for="q1-woonplaats">1c. Wat is je woonplaats?</label>
+            <input id="q1-woonplaats" name="q1_woonplaats" data-label="1c. Woonplaats" type="text" placeholder="Bijv. Gent" required>
+          </div>
+
+          <div>
+            <label for="q2">2. Wat vult je dagen? (Werk, studie, zorg voor anderen, herstel, huishouden — alles telt mee.)</label>
+            <textarea id="q2" name="q2_dagen" data-label="2. Wat vult je dagen" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q3">3. Met wie woon je? (Mensen en dieren.)</label>
+            <textarea id="q3" name="q3_woonsituatie" data-label="3. Met wie woon je" rows="2" required></textarea>
+          </div>
+
+          <h3>A2. Waarom kom je</h3>
+
+          <div>
+            <label for="q4">4. Met welke vraag of nood kom je? (In je eigen woorden. Geen jargon nodig.)</label>
+            <textarea id="q4" name="q4_vraag_of_nood" data-label="4. Met welke vraag of nood kom je" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q5">5. Wat hoop je dat een traject jou brengt? (Wat zou er anders mogen voelen of werken na verloop van tijd?)</label>
+            <textarea id="q5" name="q5_verwachting" data-label="5. Wat hoop je dat een traject jou brengt" rows="3" required></textarea>
+          </div>
+
+          <h3>A3. Achtergrond</h3>
+
+          <div>
+            <p><strong>6. Diagnoses en vermoedens</strong> (Vink per lijn aan wat past. Een vermoeden is volwaardige informatie.)</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Onderdeel</th>
+                  <th>Diagnose</th>
+                  <th>Vermoeden</th>
+                  <th>Nee / weet niet</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Autisme (ASS)</td>
+                  <td><input type="radio" name="q6_autisme" data-label="6. Autisme (ASS)" value="Diagnose" required></td>
+                  <td><input type="radio" name="q6_autisme" value="Vermoeden"></td>
+                  <td><input type="radio" name="q6_autisme" value="Nee / weet niet"></td>
+                </tr>
+                <tr>
+                  <td>ADHD of ADD</td>
+                  <td><input type="radio" name="q6_adhd" data-label="6. ADHD of ADD" value="Diagnose" required></td>
+                  <td><input type="radio" name="q6_adhd" value="Vermoeden"></td>
+                  <td><input type="radio" name="q6_adhd" value="Nee / weet niet"></td>
+                </tr>
+                <tr>
+                  <td>Hoogbegaafdheid</td>
+                  <td><input type="radio" name="q6_hoogbegaafdheid" data-label="6. Hoogbegaafdheid" value="Diagnose" required></td>
+                  <td><input type="radio" name="q6_hoogbegaafdheid" value="Vermoeden"></td>
+                  <td><input type="radio" name="q6_hoogbegaafdheid" value="Nee / weet niet"></td>
+                </tr>
+                <tr>
+                  <td>Hoogsensitiviteit (HSP)</td>
+                  <td><input type="radio" name="q6_hsp" data-label="6. Hoogsensitiviteit (HSP)" value="Diagnose" required></td>
+                  <td><input type="radio" name="q6_hsp" value="Vermoeden"></td>
+                  <td><input type="radio" name="q6_hsp" value="Nee / weet niet"></td>
+                </tr>
+                <tr>
+                  <td>Burn-out (nu of voorbije 5 jaar)</td>
+                  <td><input type="radio" name="q6_burnout" data-label="6. Burn-out" value="Diagnose" required></td>
+                  <td><input type="radio" name="q6_burnout" value="Vermoeden"></td>
+                  <td><input type="radio" name="q6_burnout" value="Nee / weet niet"></td>
+                </tr>
+                <tr>
+                  <td>Depressie of angststoornis</td>
+                  <td><input type="radio" name="q6_depressie_angst" data-label="6. Depressie of angststoornis" value="Diagnose" required></td>
+                  <td><input type="radio" name="q6_depressie_angst" value="Vermoeden"></td>
+                  <td><input type="radio" name="q6_depressie_angst" value="Nee / weet niet"></td>
+                </tr>
+                <tr>
+                  <td>Andere (zie vak hieronder)</td>
+                  <td><input type="radio" name="q6_andere" data-label="6. Andere (status)" value="Diagnose" required></td>
+                  <td><input type="radio" name="q6_andere" value="Vermoeden"></td>
+                  <td><input type="radio" name="q6_andere" value="Nee / weet niet"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <label for="q6-toelichting">6b. Andere, of iets wat je erbij wil vertellen:</label>
+            <textarea id="q6-toelichting" name="q6_toelichting" data-label="6b. Andere toelichting" rows="2"></textarea>
+          </div>
+
+          <div>
+            <label for="q7">7. Speelt er lichamelijk iets mee? (Bijvoorbeeld vermoeidheid, pijn, hypermobiliteit, migraine, maag of darmen, hormonale schommelingen, medicatie die invloed heeft op energie of slaap.)</label>
+            <textarea id="q7" name="q7_lichamelijk" data-label="7. Speelt er lichamelijk iets mee" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q8">8. Eerdere begeleiding of therapie (Wat werkte, wat juist niet? Heel kort volstaat.)</label>
+            <textarea id="q8" name="q8_begeleiding" data-label="8. Eerdere begeleiding of therapie" rows="3" required></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>DEEL B — Zelfprofiel</legend>
+
+          <h3>B1. Hoe de wereld binnenkomt</h3>
+
+          <div>
+            <p><strong>9. Wat is te veel, en wat doet deugd</strong> (Een paar voorbeelden per lijn is genoeg.)</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Prikkel</th>
+                  <th>Wat stoort of is te veel</th>
+                  <th>Wat doet deugd</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Geluid</td>
+                  <td><textarea name="q9_geluid_stoort" data-label="9. Geluid — Wat stoort" rows="2" required></textarea></td>
+                  <td><textarea name="q9_geluid_deugd" data-label="9. Geluid — Wat doet deugd" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Licht en zien</td>
+                  <td><textarea name="q9_licht_stoort" data-label="9. Licht en zien — Wat stoort" rows="2" required></textarea></td>
+                  <td><textarea name="q9_licht_deugd" data-label="9. Licht en zien — Wat doet deugd" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Aanraking, kleding en stof</td>
+                  <td><textarea name="q9_aanraking_stoort" data-label="9. Aanraking — Wat stoort" rows="2" required></textarea></td>
+                  <td><textarea name="q9_aanraking_deugd" data-label="9. Aanraking — Wat doet deugd" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Geur</td>
+                  <td><textarea name="q9_geur_stoort" data-label="9. Geur — Wat stoort" rows="2" required></textarea></td>
+                  <td><textarea name="q9_geur_deugd" data-label="9. Geur — Wat doet deugd" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Eten (smaak, textuur)</td>
+                  <td><textarea name="q9_eten_stoort" data-label="9. Eten — Wat stoort" rows="2" required></textarea></td>
+                  <td><textarea name="q9_eten_deugd" data-label="9. Eten — Wat doet deugd" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Temperatuur</td>
+                  <td><textarea name="q9_temperatuur_stoort" data-label="9. Temperatuur — Wat stoort" rows="2" required></textarea></td>
+                  <td><textarea name="q9_temperatuur_deugd" data-label="9. Temperatuur — Wat doet deugd" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Beweging (drukte, hoogte, draaien, schommelen)</td>
+                  <td><textarea name="q9_beweging_stoort" data-label="9. Beweging — Wat stoort" rows="2" required></textarea></td>
+                  <td><textarea name="q9_beweging_deugd" data-label="9. Beweging — Wat doet deugd" rows="2" required></textarea></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <p><strong>10. Signalen van je lichaam</strong> (Hoe merk je het, en wanneer? Merk je het niet, of pas laat? Schrijf dat gerust.)</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Signaal</th>
+                  <th>Hoe en wanneer merk je het?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Honger</td>
+                  <td><textarea name="q10_honger" data-label="10. Lichaamssignaal — Honger" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Dorst</td>
+                  <td><textarea name="q10_dorst" data-label="10. Lichaamssignaal — Dorst" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Moeheid</td>
+                  <td><textarea name="q10_moeheid" data-label="10. Lichaamssignaal — Moeheid" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Pijn</td>
+                  <td><textarea name="q10_pijn" data-label="10. Lichaamssignaal — Pijn" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Naar het toilet moeten</td>
+                  <td><textarea name="q10_toilet" data-label="10. Lichaamssignaal — Toilet" rows="2" required></textarea></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <label for="q11">11. Waar kom je tot rust? (Plekken, materialen, geluiden, dingen om je heen.)</label>
+            <textarea id="q11" name="q11_tot_rust" data-label="11. Waar kom je tot rust" rows="3" required></textarea>
+          </div>
+
+          <h3>B2. Wat je al doet</h3>
+
+          <div>
+            <p><strong>12. Wat doe je meestal op deze momenten</strong></p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Moment</th>
+                  <th>Wat doe je dan?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Als je wakker wordt</td>
+                  <td><textarea name="q12_wakker" data-label="12. Als je wakker wordt" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Als je thuiskomt</td>
+                  <td><textarea name="q12_thuiskomt" data-label="12. Als je thuiskomt" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Na contact met mensen</td>
+                  <td><textarea name="q12_na_contact" data-label="12. Na contact met mensen" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Op een slechte avond</td>
+                  <td><textarea name="q12_slechte_avond" data-label="12. Op een slechte avond" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Als je niet kan slapen</td>
+                  <td><textarea name="q12_niet_slapen" data-label="12. Als je niet kan slapen" rows="2" required></textarea></td>
+                </tr>
+                <tr>
+                  <td>Als je je verveelt</td>
+                  <td><textarea name="q12_verveelt" data-label="12. Als je je verveelt" rows="2" required></textarea></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <label for="q13">13. Wat doe je zomaar, zonder erbij na te denken? (Met je handen, je lichaam of je stem.)</label>
+            <textarea id="q13" name="q13_zomaar" data-label="13. Wat doe je zomaar" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q14">14. Wat moet voor jou altijd hetzelfde zijn?</label>
+            <textarea id="q14" name="q14_altijd_hetzelfde" data-label="14. Wat moet altijd hetzelfde zijn" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q15">15. Waar grijp je naar als het veel wordt?</label>
+            <textarea id="q15" name="q15_als_het_veel_wordt" data-label="15. Waar grijp je naar als het veel wordt" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q16">16. Wat heb je ooit ontdekt dat hielp — ook als het vreemd leek of per toeval was?</label>
+            <textarea id="q16" name="q16_wat_hielp" data-label="16. Wat hielp" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q17">17. Wat heb je geprobeerd of aangeraden gekregen dat níet werkte voor jou?</label>
+            <textarea id="q17" name="q17_wat_niet_werkte" data-label="17. Wat werkte niet" rows="3" required></textarea>
+          </div>
+
+          <h3>B3. Als het te veel wordt — of te weinig</h3>
+
+          <div>
+            <label for="q18">18. Denk aan de laatste keer dat het te veel werd. Wat was er aan de hand, wat gebeurde er met je, en wat deed je daarna?</label>
+            <textarea id="q18" name="q18_laatste_keer_te_veel" data-label="18. Laatste keer dat het te veel werd" rows="4" required></textarea>
+          </div>
+
+          <div>
+            <label for="q19">19. Wat heb je nodig om daarna te herstellen, en hoe lang duurt dat?</label>
+            <textarea id="q19" name="q19_herstel" data-label="19. Wat heb je nodig om te herstellen" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q20">20. Wanneer voelt het leeg, saai of te weinig — en wat doe je dan?</label>
+            <textarea id="q20" name="q20_te_weinig" data-label="20. Wanneer voelt het te weinig" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q21">21. Slaap (Hoe val je in, blijf je doorslapen, hoe voel je je als je opstaat?)</label>
+            <textarea id="q21" name="q21_slaap" data-label="21. Slaap" rows="3" required></textarea>
+          </div>
+
+          <h3>B4. Mensen</h3>
+
+          <div>
+            <label for="q22">22. Hoeveel contact met mensen lukt er in een week — en met wie gaat het makkelijker of moeilijker?</label>
+            <textarea id="q22" name="q22_hoeveel_contact" data-label="22. Hoeveel contact lukt in een week" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q23">23. Wat doe je anders als er mensen bij zijn dan wanneer je alleen bent? (Hoe je praat, kijkt, zit, wat je laat of net wel doet.)</label>
+            <textarea id="q23" name="q23_anders_bij_mensen" data-label="23. Wat doe je anders bij mensen" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q24">24. Bij wie of waar hoef je niets aan te passen? (Mensen, dieren, plekken.)</label>
+            <textarea id="q24" name="q24_niets_aanpassen" data-label="24. Bij wie of waar hoef je niets aan te passen" rows="3" required></textarea>
+          </div>
+
+          <h3>B5. Je omgeving</h3>
+
+          <div>
+            <label for="q25">25. Waar knelt het? (Denk aan een plek, een periode of een situatie. Wat was er aan de hand?)</label>
+            <textarea id="q25" name="q25_waar_knelt_het" data-label="25. Waar knelt het" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q26">26. Waar kan je gewoon zijn, of bloei je op?</label>
+            <textarea id="q26" name="q26_waar_bloei_je_op" data-label="26. Waar kan je gewoon zijn of bloei je op" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q27">27. Als je één ding zou mogen veranderen aan hoe de wereld om je heen werkt — wat zou dat zijn?</label>
+            <textarea id="q27" name="q27_een_ding_veranderen" data-label="27. Eén ding veranderen aan de wereld" rows="3" required></textarea>
+          </div>
+
+          <h3>B6. Tot slot</h3>
+
+          <div>
+            <label for="q28">28. Is er iets wat ik niet gevraagd heb, maar wat ik wel zou moeten weten?</label>
+            <textarea id="q28" name="q28_niet_gevraagd" data-label="28. Iets wat ik wel zou moeten weten" rows="3" required></textarea>
+          </div>
+
+          <div>
+            <label for="q29">29. Hoe was het om dit in te vullen?</label>
+            <textarea id="q29" name="q29_hoe_was_het" data-label="29. Hoe was het om dit in te vullen" rows="3" required></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Toestemming gegevensverwerking</legend>
+          <div class="consent-row">
+            <input id="privacy-consent" type="checkbox" required>
+            <label for="privacy-consent">Ik begrijp en ga ermee akkoord dat mijn antwoorden en gegevens worden verwerkt en opgeslagen via Google-systemen (Google Forms/Apps Script &amp; Google Sheets) ten behoeve van mijn begeleiding bij Echo Coaching.</label>
+          </div>
+        </fieldset>
+      </form>
     </div>
-
-    <div>
-      <label for="q1-leeftijd">1b. Wat is je leeftijd?</label>
-      <input id="q1-leeftijd" name="q1_leeftijd" data-label="1b. Leeftijd" type="text" placeholder="Bijv. 34 jaar" required>
-    </div>
-
-    <div>
-      <label for="q1-woonplaats">1c. Wat is je woonplaats?</label>
-      <input id="q1-woonplaats" name="q1_woonplaats" data-label="1c. Woonplaats" type="text" placeholder="Bijv. Gent" required>
-    </div>
-
-    <div>
-      <label for="q2">2. Wat vult je dagen? (Werk, studie, zorg voor anderen, herstel, huishouden — alles telt mee.)</label>
-      <textarea id="q2" name="q2_dagen" data-label="2. Wat vult je dagen" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q3">3. Met wie woon je? (Mensen en dieren.)</label>
-      <textarea id="q3" name="q3_woonsituatie" data-label="3. Met wie woon je" rows="2" required></textarea>
-    </div>
-
-    <h3>A2. Waarom kom je</h3>
-
-    <div>
-      <label for="q4">4. Met welke vraag of nood kom je? (In je eigen woorden. Geen jargon nodig.)</label>
-      <textarea id="q4" name="q4_vraag_of_nood" data-label="4. Met welke vraag of nood kom je" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q5">5. Wat hoop je dat een traject jou brengt? (Wat zou er anders mogen voelen of werken na verloop van tijd?)</label>
-      <textarea id="q5" name="q5_verwachting" data-label="5. Wat hoop je dat een traject jou brengt" rows="3" required></textarea>
-    </div>
-
-    <h3>A3. Achtergrond</h3>
-
-    <div>
-      <p><strong>6. Diagnoses en vermoedens</strong> (Vink per lijn aan wat past. Een vermoeden is volwaardige informatie.)</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Onderdeel</th>
-            <th>Diagnose</th>
-            <th>Vermoeden</th>
-            <th>Nee / weet niet</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Autisme (ASS)</td>
-            <td><input type="radio" name="q6_autisme" data-label="6. Autisme (ASS)" value="Diagnose" required></td>
-            <td><input type="radio" name="q6_autisme" value="Vermoeden"></td>
-            <td><input type="radio" name="q6_autisme" value="Nee / weet niet"></td>
-          </tr>
-          <tr>
-            <td>ADHD of ADD</td>
-            <td><input type="radio" name="q6_adhd" data-label="6. ADHD of ADD" value="Diagnose" required></td>
-            <td><input type="radio" name="q6_adhd" value="Vermoeden"></td>
-            <td><input type="radio" name="q6_adhd" value="Nee / weet niet"></td>
-          </tr>
-          <tr>
-            <td>Hoogbegaafdheid</td>
-            <td><input type="radio" name="q6_hoogbegaafdheid" data-label="6. Hoogbegaafdheid" value="Diagnose" required></td>
-            <td><input type="radio" name="q6_hoogbegaafdheid" value="Vermoeden"></td>
-            <td><input type="radio" name="q6_hoogbegaafdheid" value="Nee / weet niet"></td>
-          </tr>
-          <tr>
-            <td>Hoogsensitiviteit (HSP)</td>
-            <td><input type="radio" name="q6_hsp" data-label="6. Hoogsensitiviteit (HSP)" value="Diagnose" required></td>
-            <td><input type="radio" name="q6_hsp" value="Vermoeden"></td>
-            <td><input type="radio" name="q6_hsp" value="Nee / weet niet"></td>
-          </tr>
-          <tr>
-            <td>Burn-out (nu of voorbije 5 jaar)</td>
-            <td><input type="radio" name="q6_burnout" data-label="6. Burn-out" value="Diagnose" required></td>
-            <td><input type="radio" name="q6_burnout" value="Vermoeden"></td>
-            <td><input type="radio" name="q6_burnout" value="Nee / weet niet"></td>
-          </tr>
-          <tr>
-            <td>Depressie of angststoornis</td>
-            <td><input type="radio" name="q6_depressie_angst" data-label="6. Depressie of angststoornis" value="Diagnose" required></td>
-            <td><input type="radio" name="q6_depressie_angst" value="Vermoeden"></td>
-            <td><input type="radio" name="q6_depressie_angst" value="Nee / weet niet"></td>
-          </tr>
-          <tr>
-            <td>Andere (zie vak hieronder)</td>
-            <td><input type="radio" name="q6_andere" data-label="6. Andere (status)" value="Diagnose" required></td>
-            <td><input type="radio" name="q6_andere" value="Vermoeden"></td>
-            <td><input type="radio" name="q6_andere" value="Nee / weet niet"></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div>
-      <label for="q6-toelichting">6b. Andere, of iets wat je erbij wil vertellen:</label>
-      <textarea id="q6-toelichting" name="q6_toelichting" data-label="6b. Andere toelichting" rows="2"></textarea>
-    </div>
-
-    <div>
-      <label for="q7">7. Speelt er lichamelijk iets mee? (Bijvoorbeeld vermoeidheid, pijn, hypermobiliteit, migraine, maag of darmen, hormonale schommelingen, medicatie die invloed heeft op energie of slaap.)</label>
-      <textarea id="q7" name="q7_lichamelijk" data-label="7. Speelt er lichamelijk iets mee" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q8">8. Eerdere begeleiding of therapie (Wat werkte, wat juist niet? Heel kort volstaat.)</label>
-      <textarea id="q8" name="q8_begeleiding" data-label="8. Eerdere begeleiding of therapie" rows="3" required></textarea>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>DEEL B — Zelfprofiel</legend>
-
-    <h3>B1. Hoe de wereld binnenkomt</h3>
-
-    <div>
-      <p><strong>9. Wat is te veel, en wat doet deugd</strong> (Een paar voorbeelden per lijn is genoeg.)</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Prikkel</th>
-            <th>Wat stoort of is te veel</th>
-            <th>Wat doet deugd</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Geluid</td>
-            <td><textarea name="q9_geluid_stoort" data-label="9. Geluid — Wat stoort" rows="2" required></textarea></td>
-            <td><textarea name="q9_geluid_deugd" data-label="9. Geluid — Wat doet deugd" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Licht en zien</td>
-            <td><textarea name="q9_licht_stoort" data-label="9. Licht en zien — Wat stoort" rows="2" required></textarea></td>
-            <td><textarea name="q9_licht_deugd" data-label="9. Licht en zien — Wat doet deugd" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Aanraking, kleding en stof</td>
-            <td><textarea name="q9_aanraking_stoort" data-label="9. Aanraking — Wat stoort" rows="2" required></textarea></td>
-            <td><textarea name="q9_aanraking_deugd" data-label="9. Aanraking — Wat doet deugd" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Geur</td>
-            <td><textarea name="q9_geur_stoort" data-label="9. Geur — Wat stoort" rows="2" required></textarea></td>
-            <td><textarea name="q9_geur_deugd" data-label="9. Geur — Wat doet deugd" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Eten (smaak, textuur)</td>
-            <td><textarea name="q9_eten_stoort" data-label="9. Eten — Wat stoort" rows="2" required></textarea></td>
-            <td><textarea name="q9_eten_deugd" data-label="9. Eten — Wat doet deugd" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Temperatuur</td>
-            <td><textarea name="q9_temperatuur_stoort" data-label="9. Temperatuur — Wat stoort" rows="2" required></textarea></td>
-            <td><textarea name="q9_temperatuur_deugd" data-label="9. Temperatuur — Wat doet deugd" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Beweging (drukte, hoogte, draaien, schommelen)</td>
-            <td><textarea name="q9_beweging_stoort" data-label="9. Beweging — Wat stoort" rows="2" required></textarea></td>
-            <td><textarea name="q9_beweging_deugd" data-label="9. Beweging — Wat doet deugd" rows="2" required></textarea></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div>
-      <p><strong>10. Signalen van je lichaam</strong> (Hoe merk je het, en wanneer? Merk je het niet, of pas laat? Schrijf dat gerust.)</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Signaal</th>
-            <th>Hoe en wanneer merk je het?</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Honger</td>
-            <td><textarea name="q10_honger" data-label="10. Lichaamssignaal — Honger" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Dorst</td>
-            <td><textarea name="q10_dorst" data-label="10. Lichaamssignaal — Dorst" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Moeheid</td>
-            <td><textarea name="q10_moeheid" data-label="10. Lichaamssignaal — Moeheid" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Pijn</td>
-            <td><textarea name="q10_pijn" data-label="10. Lichaamssignaal — Pijn" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Naar het toilet moeten</td>
-            <td><textarea name="q10_toilet" data-label="10. Lichaamssignaal — Toilet" rows="2" required></textarea></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div>
-      <label for="q11">11. Waar kom je tot rust? (Plekken, materialen, geluiden, dingen om je heen.)</label>
-      <textarea id="q11" name="q11_tot_rust" data-label="11. Waar kom je tot rust" rows="3" required></textarea>
-    </div>
-
-    <h3>B2. Wat je al doet</h3>
-
-    <div>
-      <p><strong>12. Wat doe je meestal op deze momenten</strong></p>
-      <table>
-        <thead>
-          <tr>
-            <th>Moment</th>
-            <th>Wat doe je dan?</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Als je wakker wordt</td>
-            <td><textarea name="q12_wakker" data-label="12. Als je wakker wordt" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Als je thuiskomt</td>
-            <td><textarea name="q12_thuiskomt" data-label="12. Als je thuiskomt" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Na contact met mensen</td>
-            <td><textarea name="q12_na_contact" data-label="12. Na contact met mensen" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Op een slechte avond</td>
-            <td><textarea name="q12_slechte_avond" data-label="12. Op een slechte avond" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Als je niet kan slapen</td>
-            <td><textarea name="q12_niet_slapen" data-label="12. Als je niet kan slapen" rows="2" required></textarea></td>
-          </tr>
-          <tr>
-            <td>Als je je verveelt</td>
-            <td><textarea name="q12_verveelt" data-label="12. Als je je verveelt" rows="2" required></textarea></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div>
-      <label for="q13">13. Wat doe je zomaar, zonder erbij na te denken? (Met je handen, je lichaam of je stem.)</label>
-      <textarea id="q13" name="q13_zomaar" data-label="13. Wat doe je zomaar" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q14">14. Wat moet voor jou altijd hetzelfde zijn?</label>
-      <textarea id="q14" name="q14_altijd_hetzelfde" data-label="14. Wat moet altijd hetzelfde zijn" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q15">15. Waar grijp je naar als het veel wordt?</label>
-      <textarea id="q15" name="q15_als_het_veel_wordt" data-label="15. Waar grijp je naar als het veel wordt" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q16">16. Wat heb je ooit ontdekt dat hielp — ook als het vreemd leek of per toeval was?</label>
-      <textarea id="q16" name="q16_wat_hielp" data-label="16. Wat hielp" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q17">17. Wat heb je geprobeerd of aangeraden gekregen dat níet werkte voor jou?</label>
-      <textarea id="q17" name="q17_wat_niet_werkte" data-label="17. Wat werkte niet" rows="3" required></textarea>
-    </div>
-
-    <h3>B3. Als het te veel wordt — of te weinig</h3>
-
-    <div>
-      <label for="q18">18. Denk aan de laatste keer dat het te veel werd. Wat was er aan de hand, wat gebeurde er met je, en wat deed je daarna?</label>
-      <textarea id="q18" name="q18_laatste_keer_te_veel" data-label="18. Laatste keer dat het te veel werd" rows="4" required></textarea>
-    </div>
-
-    <div>
-      <label for="q19">19. Wat heb je nodig om daarna te herstellen, en hoe lang duurt dat?</label>
-      <textarea id="q19" name="q19_herstel" data-label="19. Wat heb je nodig om te herstellen" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q20">20. Wanneer voelt het leeg, saai of te weinig — en wat doe je dan?</label>
-      <textarea id="q20" name="q20_te_weinig" data-label="20. Wanneer voelt het te weinig" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q21">21. Slaap (Hoe val je in, blijf je doorslapen, hoe voel je je als je opstaat?)</label>
-      <textarea id="q21" name="q21_slaap" data-label="21. Slaap" rows="3" required></textarea>
-    </div>
-
-    <h3>B4. Mensen</h3>
-
-    <div>
-      <label for="q22">22. Hoeveel contact met mensen lukt er in een week — en met wie gaat het makkelijker of moeilijker?</label>
-      <textarea id="q22" name="q22_hoeveel_contact" data-label="22. Hoeveel contact lukt in een week" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q23">23. Wat doe je anders als er mensen bij zijn dan wanneer je alleen bent? (Hoe je praat, kijkt, zit, wat je laat of net wel doet.)</label>
-      <textarea id="q23" name="q23_anders_bij_mensen" data-label="23. Wat doe je anders bij mensen" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q24">24. Bij wie of waar hoef je niets aan te passen? (Mensen, dieren, plekken.)</label>
-      <textarea id="q24" name="q24_niets_aanpassen" data-label="24. Bij wie of waar hoef je niets aan te passen" rows="3" required></textarea>
-    </div>
-
-    <h3>B5. Je omgeving</h3>
-
-    <div>
-      <label for="q25">25. Waar knelt het? (Denk aan een plek, een periode of een situatie. Wat was er aan de hand?)</label>
-      <textarea id="q25" name="q25_waar_knelt_het" data-label="25. Waar knelt het" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q26">26. Waar kan je gewoon zijn, of bloei je op?</label>
-      <textarea id="q26" name="q26_waar_bloei_je_op" data-label="26. Waar kan je gewoon zijn of bloei je op" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q27">27. Als je één ding zou mogen veranderen aan hoe de wereld om je heen werkt — wat zou dat zijn?</label>
-      <textarea id="q27" name="q27_een_ding_veranderen" data-label="27. Eén ding veranderen aan de wereld" rows="3" required></textarea>
-    </div>
-
-    <h3>B6. Tot slot</h3>
-
-    <div>
-      <label for="q28">28. Is er iets wat ik niet gevraagd heb, maar wat ik wel zou moeten weten?</label>
-      <textarea id="q28" name="q28_niet_gevraagd" data-label="28. Iets wat ik wel zou moeten weten" rows="3" required></textarea>
-    </div>
-
-    <div>
-      <label for="q29">29. Hoe was het om dit in te vullen?</label>
-      <textarea id="q29" name="q29_hoe_was_het" data-label="29. Hoe was het om dit in te vullen" rows="3" required></textarea>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Toestemming gegevensverwerking</legend>
-    <div class="consent-row">
-      <input id="privacy-consent" type="checkbox" required>
-      <label for="privacy-consent">Ik begrijp en ga ermee akkoord dat mijn antwoorden en gegevens worden verwerkt en opgeslagen via Google-systemen (Google Forms/Apps Script &amp; Google Sheets) ten behoeve van mijn begeleiding bij Echo Coaching.</label>
-    </div>
-  </fieldset>
-</form>
+  </section>
+</main>
+</body>
+</html>
