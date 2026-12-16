@@ -581,7 +581,7 @@ body {
         font-size: .62rem;
     }
     .page-shell {
-        width: calc(100% - 24px);
+        width: calc(100% - 44px);
     }
     .intro {
         padding: 48px 0 60px;
