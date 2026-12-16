@@ -336,7 +336,16 @@ async function loadZelfprofielForm() {
     return;
   }
 
-  el.zelfprofielContainer.innerHTML = html;
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  const extractedForm = parsed.querySelector("form");
+
+  if (extractedForm) {
+    el.zelfprofielContainer.innerHTML = "";
+    el.zelfprofielContainer.appendChild(document.importNode(extractedForm, true));
+  } else {
+    el.zelfprofielContainer.innerHTML = html;
+  }
+
   state.formLoaded = true;
   applyZelfprofielPrefill();
   bindZelfprofielEvents();
